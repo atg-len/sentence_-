@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="英文句庫">
+<title>英文句庫</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f2f2f7; color: #1c1c1e; }
+
+/* TOP TAB BAR - 用頂部避開 iPhone 底部問題 */
+.tabbar {
+  display: flex;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.tab {
+  flex: 1;
+  padding: 14px 4px;
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tab.on { color: #007aff; border-bottom-color: #007aff; font-weight: 600; }
+
+/* PAGES */
+.page { display: none; padding: 12px 14px 40px; }
+.page.on { display: block; }
+
+/* SEARCH */
+.searchbox {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 0 10px;
+  margin-bottom: 10px;
+}
+.searchbox input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 10px 8px;
+  font-size: 16px;
+  background: transparent;
+  color: #1c1c1e;
+  font-family: inherit;
+}
+
+/* FILTER CHIPS */
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1.5px solid #ccc;
+  background: #fff;
+  color: #555;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.chip.on { background: #007aff; color: #fff; border-color: #007aff; }
+
+/* CARDS */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1px solid #e8e8e8;
+}
+.gram-tag {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.sent-zh { font-size: 15px; line-height: 1.9; margin-bottom: 4px; word-break: break-all; }
+.sent-en { font-size: 13px; color: #666; font-style: italic; line-height: 1.6; }
+.card-btns { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+.cbtn {
+  padding: 7px 13px;
+  font-size: 13px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: #fff;
+  color: #555;
+  cursor: pointer;
+  font-family: inherit;
+}
+.cbtn.bm { background: #fff8e1; color: #b8860b; border-color: #e6c84a; }
+.cbtn.red { color: #d32f2f; border-color: #d32f2f; }
+
+/* ADD BUTTON */
+.add-btn {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  background: #007aff;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 4px;
+  font-family: inherit;
+}
+
+/* PRACTICE */
+.prog-label { font-size: 12px; color: #888; margin-bottom: 5px; }
+.prog-bar { height: 4px; background: #e0e0e0; border-radius: 2px; overflow: hidden; margin-bottom: 14px; }
+.prog-fill { height: 100%; background: #007aff; border-radius: 2px; transition: width .3s; }
+.pcard { background: #fff; border-radius: 12px; padding: 18px 14px; margin-bottom: 10px; border: 1px solid #e8e8e8; }
+.blur-w {
+  display: inline;
+  background: #e8f0fe;
+  color: #1a56cc;
+  border-radius: 4px;
+  padding: 0 3px;
+  cursor: pointer;
+  -webkit-filter: blur(6px);
+  filter: blur(6px);
+  transition: filter .25s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.blur-w.show { -webkit-filter: none; filter: none; }
+.blur-g {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-filter: blur(6px);
+  filter: blur(6px);
+  transition: filter .25s;
+  user-select: none;
+  -webkit-user-select: none;
+  margin-bottom: 10px;
+}
+.blur-g.show { -webkit-filter: none; filter: none; }
+.pzh { font-size: 16px; line-height: 2.1; margin: 10px 0; word-break: break-all; }
+.phint { font-size: 12px; color: #999; margin-bottom: 12px; }
+.pbtns { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.ans-box { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee; }
+.ans-box p { font-size: 14px; color: #555; font-style: italic; line-height: 1.7; }
+.pbtn-blue {
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #007aff;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  margin-left: auto;
+}
+
+/* IMPORT */
+.imp-hint {
+  background: #eef2ff;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  color: #333;
+  line-height: 1.9;
+  margin-bottom: 12px;
+}
+.imp-hint code { background: #dde4ff; padding: 2px 5px; border-radius: 4px; font-size: 11px; }
+textarea {
+  width: 100%;
+  border: 1.5px solid #ccc;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.7;
+  background: #fff;
+  color: #1c1c1e;
+  outline: none;
+  resize: vertical;
+  min-height: 100px;
+}
+textarea:focus { border-color: #007aff; }
+.btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.btn-blue {
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #007aff;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-grey {
+  padding: 10px 16px;
+  font-size: 14px;
+  background: #e5e5ea;
+  color: #333;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.imp-msg { margin-top: 10px; padding: 9px 13px; border-radius: 8px; font-size: 13px; }
+.imp-msg.ok { background: #e8f5e9; color: #2e7d32; }
+.imp-msg.err { background: #ffebee; color: #c62828; }
+.divider { border: none; border-top: 1px solid #ddd; margin: 20px 0 14px; }
+.section-label { font-size: 13px; color: #555; margin-bottom: 10px; }
+
+/* MODAL */
+.overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 500;
+  overflow-y: auto;
+  padding: 30px 14px;
+}
+.overlay.on { display: block; }
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px 16px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+.modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.mrow { margin-bottom: 13px; }
+.mrow label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 5px; }
+.mrow input, .mrow textarea {
+  width: 100%;
+  border: 1.5px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 11px;
+  font-size: 16px;
+  font-family: inherit;
+  background: #f8f8f8;
+  color: #1c1c1e;
+  outline: none;
+}
+.mrow input:focus, .mrow textarea:focus { border-color: #007aff; }
+.mrow textarea { min-height: 70px; resize: vertical; line-height: 1.6; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 50px 0; color: #999; }
+.empty-ico { font-size: 48px; display: block; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<!-- TOP TAB BAR -->
+<div class="tabbar">
+  <div class="tab on" id="t-lib" onclick="goTab('lib')">📚 句庫</div>
+  <div class="tab" id="t-prac" onclick="goTab('prac')">✏️ 練習</div>
+  <div class="tab" id="t-imp" onclick="goTab('imp')">📥 導入</div>
+</div>
+
+<!-- LIBRARY PAGE -->
+<div class="page on" id="p-lib">
+  <div id="hdr-sub" style="font-size:13px;color:#888;margin-bottom:10px;">載入中...</div>
+  <div class="searchbox">
+    <span>🔍</span>
+    <input type="search" id="q" placeholder="搜尋句子..." oninput="renderLib()">
+  </div>
+  <div class="chips" id="lib-chips"></div>
+  <div id="lib-list"></div>
+  <div onclick="openAdd()" class="add-btn">＋ 新增句子</div>
+</div>
+
+<!-- PRACTICE PAGE -->
+<div class="page" id="p-prac">
+  <div class="chips" id="prac-chips"></div>
+  <div class="prog-label" id="prog-lbl">0 / 0</div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div id="prac-area"></div>
+</div>
+
+<!-- IMPORT PAGE -->
+<div class="page" id="p-imp">
+  <div class="imp-hint">
+    每行一句，格式：<br>
+    <code>語法分類 | 中文句子 | 英文句子</code><br>
+    括號 <code>(詞彙1 / 詞彙2)</code> 練習時模糊，點擊顯示
+  </div>
+  <textarea id="imp-txt" rows="5" placeholder="Reduced Relative Clause | 住在繁忙城市(busy / densely populated cities)的學生，往往承受更大(greater / heavier)的學業(academic)壓力。 | Students living in busy cities tend to face greater academic pressure."></textarea>
+  <div class="btn-row">
+    <div onclick="doImport()" class="btn-blue">導入句子</div>
+    <div onclick="document.getElementById('imp-txt').value=''" class="btn-grey">清空</div>
+  </div>
+  <div id="imp-msg"></div>
+  <hr class="divider">
+  <div class="section-label">📦 資料備份</div>
+  <div class="btn-row">
+    <div onclick="doExport()" class="btn-grey">匯出 JSON</div>
+    <div onclick="document.getElementById('imp-file').click()" class="btn-grey">匯入備份</div>
+  </div>
+  <input type="file" id="imp-file" accept=".json" style="display:none" onchange="doImportFile(event)">
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="overlayTap(event)">
+  <div class="modal" id="modal">
+    <h2 id="modal-h">新增句子</h2>
+    <div class="mrow">
+      <label>語法分類</label>
+      <input type="text" id="f-g" placeholder="e.g. Reduced Relative Clause" list="gdl" autocomplete="off">
+      <datalist id="gdl"></datalist>
+    </div>
+    <div class="mrow">
+      <label>中文句子（括號詞彙練習時模糊）</label>
+      <textarea id="f-zh" rows="3" placeholder="住在繁忙城市(busy / densely populated cities)的學生..."></textarea>
+    </div>
+    <div class="mrow">
+      <label>英文句子</label>
+      <textarea id="f-en" rows="2" placeholder="Students living in busy cities..."></textarea>
+    </div>
+    <div class="btn-row">
+      <div onclick="saveModal()" class="btn-blue">儲存</div>
+      <div onclick="closeModal()" class="btn-grey">取消</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var sents = [
+  {id:1,g:'Reduced Relative Clause',zh:'住在繁忙城市(busy / densely populated cities)的學生，往往承受更大(greater / heavier)的學業(academic)壓力。',en:'Students living in busy cities tend to face greater academic pressure.',bm:false},
+  {id:2,g:'Passive Voice',zh:'這本書(book / novel)是由一位著名(famous / renowned)作家所撰寫的。',en:'This book was written by a famous author.',bm:false},
+  {id:3,g:'Conditional Sentence',zh:'如果學生(students)每天練習(practise / review)英文，他們的成績(grades / results)會大幅提升。',en:'If students practise English every day, their grades will improve significantly.',bm:false}
+];
+var nid = 10;
+var libF = 'all';
+var pracF = 'all';
+var pool = [];
+var pidx = 0;
+var editId = null;
+var curTab = 'lib';
+
+var COLS = [
+  {bg:'#d4e8ff',tx:'#0b4f9a'},{bg:'#d4f1e4',tx:'#0a5130'},
+  {bg:'#fff0c2',tx:'#7a5700'},{bg:'#ffd6e8',tx:'#7a1f4a'},
+  {bg:'#ddf4c2',tx:'#2d5a0e'},{bg:'#ffd6c2',tx:'#7a2e0e'},
+  {bg:'#e2d4f8',tx:'#4a2a85'},{bg:'#e0e0e0',tx:'#444'}
+];
+var gmap = {};
+
+(function(){
+  try { var r=localStorage.getItem('ekb5'); if(r){var d=JSON.parse(r);if(d&&d.s){sents=d.s;nid=d.n||100;}} } catch(e){}
+})();
+
+function save(){ try{localStorage.setItem('ekb5',JSON.stringify({s:sents,n:nid}));}catch(e){} }
+
+function gc(g){
+  if(gmap[g]==null) gmap[g]=Object.keys(gmap).length%COLS.length;
+  return COLS[gmap[g]];
+}
+function grams(){
+  var seen={},out=[];
+  for(var i=0;i<sents.length;i++){if(!seen[sents[i].g]){seen[sents[i].g]=1;out.push(sents[i].g);}}
+  return out;
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function updHdr(){
+  var bm=0; for(var i=0;i<sents.length;i++){if(sents[i].bm)bm++;}
+  document.getElementById('hdr-sub').textContent=sents.length+' 句 · ⭐ '+bm;
+}
+
+function goTab(t){
+  curTab=t;
+  var tabs=['lib','prac','imp'];
+  for(var i=0;i<tabs.length;i++){
+    document.getElementById('t-'+tabs[i]).className='tab'+(tabs[i]===t?' on':'');
+    document.getElementById('p-'+tabs[i]).className='page'+(tabs[i]===t?' on':'');
+  }
+  if(t==='prac') initPrac();
+  if(t==='lib') renderLib();
+  window.scrollTo(0,0);
+}
+
+function setLibF(f){ libF=f; renderLib(); }
+function renderLib(){
+  var gs=grams();
+  // datalist
+  var dl=document.getElementById('gdl'); dl.innerHTML='';
+  for(var i=0;i<gs.length;i++){var o=document.createElement('option');o.value=gs[i];dl.appendChild(o);}
+  // chips
+  var ch='<div class="chip'+(libF==='all'?' on':'')+'" onclick="setLibF(\'all\')">全部</div>';
+  ch+='<div class="chip'+(libF==='bookmarked'?' on':'')+'" onclick="setLibF(\'bookmarked\')">⭐ 已標記</div>';
+  for(var i=0;i<gs.length;i++){
+    var g=gs[i],c=gc(g),a=libF===g;
+    ch+='<div class="chip'+(a?' on':'')+'" style="'+(a?'background:'+c.bg+';color:'+c.tx+';border-color:'+c.tx+';':'')+'" onclick="setLibF(\''+esc(g).replace(/'/g,'&#39;')+'\')">'+esc(g)+'</div>';
+  }
+  document.getElementById('lib-chips').innerHTML=ch;
+  // list
+  var q=(document.getElementById('q').value||'').toLowerCase();
+  var items=[];
+  for(var i=0;i<sents.length;i++){
+    var s=sents[i];
+    var mf=libF==='all'||(libF==='bookmarked'&&s.bm)||(s.g===libF);
+    var mq=!q||s.zh.toLowerCase().indexOf(q)>=0||s.en.toLowerCase().indexOf(q)>=0||s.g.toLowerCase().indexOf(q)>=0;
+    if(mf&&mq) items.push(s);
+  }
+  if(!items.length){
+    document.getElementById('lib-list').innerHTML='<div class="empty"><span class="empty-ico">📭</span><p>沒有找到句子</p></div>';
+    updHdr(); return;
+  }
+  var html='';
+  for(var i=0;i<items.length;i++){
+    var s=items[i],c=gc(s.g);
+    var zh=s.zh.replace(/\(([^)]+)\)/g,'<span style="font-size:11px;color:#aaa">($1)</span>');
+    html+='<div class="card">';
+    html+='<span class="gram-tag" style="background:'+c.bg+';color:'+c.tx+'">'+esc(s.g)+'</span>';
+    if(s.bm) html+=' <span style="font-size:13px">⭐</span>';
+    html+='<div class="sent-zh">'+zh+'</div>';
+    html+='<div class="sent-en">'+esc(s.en)+'</div>';
+    html+='<div class="card-btns">';
+    html+='<div class="cbtn'+(s.bm?' bm':'')+'" onclick="toggleBm('+s.id+')">'+(s.bm?'⭐ 已標記':'☆ 標記')+'</div>';
+    html+='<div class="cbtn" onclick="openEdit('+s.id+')">✏ 編輯</div>';
+    html+='<div class="cbtn red" onclick="delS('+s.id+')">✕ 刪除</div>';
+    html+='</div></div>';
+  }
+  document.getElementById('lib-list').innerHTML=html;
+  updHdr();
+}
+
+function toggleBm(id){
+  for(var i=0;i<sents.length;i++){if(sents[i].id===id){sents[i].bm=!sents[i].bm;break;}}
+  save(); renderLib();
+}
+function delS(id){
+  if(!confirm('確認刪除？'))return;
+  var ns=[];for(var i=0;i<sents.length;i++){if(sents[i].id!==id)ns.push(sents[i]);}
+  sents=ns; save(); renderLib();
+}
+
+function setPracF(f){ pracF=f; initPrac(); }
+function initPrac(){
+  var gs=grams();
+  var ch='<div class="chip'+(pracF==='all'?' on':'')+'" onclick="setPracF(\'all\')">全部</div>';
+  ch+='<div class="chip'+(pracF==='bookmarked'?' on':'')+'" onclick="setPracF(\'bookmarked\')">⭐ 已標記</div>';
+  for(var i=0;i<gs.length;i++){
+    var g=gs[i],c=gc(g),a=pracF===g;
+    ch+='<div class="chip'+(a?' on':'')+'" style="'+(a?'background:'+c.bg+';color:'+c.tx+';border-color:'+c.tx+';':'')+'" onclick="setPracF(\''+esc(g).replace(/'/g,'&#39;')+'\')">'+esc(g)+'</div>';
+  }
+  document.getElementById('prac-chips').innerHTML=ch;
+  pool=[];
+  for(var i=0;i<sents.length;i++){
+    var s=sents[i];
+    if(pracF==='all'||(pracF==='bookmarked'&&s.bm)||(s.g===pracF)) pool.push(s);
+  }
+  for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t;}
+  pidx=0; showCard();
+}
+function showCard(){
+  var area=document.getElementById('prac-area');
+  if(!pool.length){
+    area.innerHTML='<div class="empty"><span class="empty-ico">📝</span><p>沒有句子可練習<br>請先新增句子</p></div>';
+    document.getElementById('prog-lbl').textContent='0 / 0';
+    document.getElementById('prog-fill').style.width='0%';
+    return;
+  }
+  var pct=Math.round(pidx/pool.length*100);
+  document.getElementById('prog-lbl').textContent=(pidx+1)+' / '+pool.length;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  var s=pool[pidx],c=gc(s.g),isLast=(pidx+1>=pool.length);
+  var zh=s.zh.replace(/\(([^)]+)\)/g,function(m,v){
+    return '<span class="blur-w" onclick="this.classList.add(\'show\')">'+esc(v)+'</span>';
+  });
+  var html='<div class="pcard">';
+  html+='<div class="blur-g" id="gbadge" style="background:'+c.bg+';color:'+c.tx+'" onclick="document.getElementById(\'gbadge\').classList.add(\'show\')">'+esc(s.g)+'</div>';
+  html+='<div class="pzh">'+zh+'</div>';
+  html+='<div class="phint">👆 點擊模糊文字顯示提示</div>';
+  html+='<div class="pbtns">';
+  html+='<div class="cbtn" onclick="revealAll()">全部顯示</div>';
+  html+='<div class="cbtn" onclick="showAns()">看英文</div>';
+  html+='<div class="cbtn'+(s.bm?' bm':'')+'" id="pbm" onclick="pracBm('+s.id+')">'+(s.bm?'⭐':'☆')+'</div>';
+  if(isLast){
+    html+='<div class="pbtn-blue" onclick="initPrac()">重新開始 🔄</div>';
+  } else {
+    html+='<div class="pbtn-blue" onclick="nextCard()">下一句 →</div>';
+  }
+  html+='</div>';
+  html+='<div class="ans-box" id="ans-box"><p>'+esc(s.en)+'</p></div>';
+  html+='</div>';
+  area.innerHTML=html;
+}
+function revealAll(){var els=document.querySelectorAll('.blur-w,.blur-g');for(var i=0;i<els.length;i++)els[i].classList.add('show');}
+function showAns(){var a=document.getElementById('ans-box');if(a)a.style.display='block';}
+function nextCard(){pidx++;showCard();}
+function pracBm(id){
+  var s=null;for(var i=0;i<sents.length;i++){if(sents[i].id===id){sents[i].bm=!sents[i].bm;s=sents[i];break;}}
+  save();
+  var btn=document.getElementById('pbm');
+  if(btn&&s){btn.className='cbtn'+(s.bm?' bm':'');btn.textContent=s.bm?'⭐':'☆';}
+}
+
+function openAdd(){
+  editId=null;
+  document.getElementById('modal-h').textContent='新增句子';
+  document.getElementById('f-g').value='';
+  document.getElementById('f-zh').value='';
+  document.getElementById('f-en').value='';
+  document.getElementById('overlay').className='overlay on';
+}
+function openEdit(id){
+  var s=null;for(var i=0;i<sents.length;i++){if(sents[i].id===id){s=sents[i];break;}}
+  if(!s)return;
+  editId=id;
+  document.getElementById('modal-h').textContent='編輯句子';
+  document.getElementById('f-g').value=s.g;
+  document.getElementById('f-zh').value=s.zh;
+  document.getElementById('f-en').value=s.en;
+  document.getElementById('overlay').className='overlay on';
+}
+function closeModal(){document.getElementById('overlay').className='overlay';}
+function overlayTap(e){if(e.target===document.getElementById('overlay'))closeModal();}
+function saveModal(){
+  var g=document.getElementById('f-g').value.trim();
+  var zh=document.getElementById('f-zh').value.trim();
+  var en=document.getElementById('f-en').value.trim();
+  if(!g||!zh){alert('請填寫語法分類和中文句子');return;}
+  if(editId!=null){
+    for(var i=0;i<sents.length;i++){if(sents[i].id===editId){sents[i].g=g;sents[i].zh=zh;sents[i].en=en;break;}}
+  } else {
+    sents.push({id:nid++,g:g,zh:zh,en:en,bm:false});
+  }
+  save(); closeModal(); renderLib();
+}
+
+function doImport(){
+  var raw=document.getElementById('imp-txt').value.trim();
+  var lines=raw.split('\n');
+  var added=0,skip=0;
+  for(var i=0;i<lines.length;i++){
+    var ln=lines[i].trim();if(!ln)continue;
+    var p=ln.split('|');
+    if(p.length>=2&&p[0].trim()&&p[1].trim()){
+      sents.push({id:nid++,g:p[0].trim(),zh:p[1].trim(),en:(p[2]||'').trim(),bm:false});
+      added++;
+    } else { skip++; }
+  }
+  save();
+  var msg=document.getElementById('imp-msg');
+  if(added){
+    msg.className='imp-msg ok';
+    msg.textContent='✓ 成功導入 '+added+' 條句子'+(skip?'，跳過 '+skip+' 行':'');
+    document.getElementById('imp-txt').value='';
+    renderLib();
+  } else {
+    msg.className='imp-msg err';
+    msg.textContent='❌ 格式錯誤，請用：語法 | 中文 | 英文';
+  }
+}
+function doExport(){
+  var d=JSON.stringify({s:sents,n:nid},null,2);
+  var b=new Blob([d],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='英文句庫.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+function doImportFile(e){
+  var f=e.target.files[0];if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(ev){
+    try{
+      var d=JSON.parse(ev.target.result);
+      if(d&&d.s){sents=d.s;nid=d.n||nid+100;save();renderLib();alert('✓ 載入 '+sents.length+' 句');}
+      else alert('格式錯誤');
+    }catch(ex){alert('無法讀取');}
+  };
+  fr.readAsText(f);e.target.value='';
+}
+
+renderLib();
+</script>
+</body>
+</html>
